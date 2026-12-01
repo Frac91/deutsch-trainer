@@ -1648,6 +1648,19 @@ function norm(s){return plain(s).toLowerCase().replace(/ß/g,"ss").replace(/ä/g
   .replace(/[.,!?()…"„“'’]/g," ").replace(/\s+/g," ").trim()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function lessonShort(k){const p=RAW.find(r=>r.k===k).t.split(" · ");return k[0]==="K"?p.slice(0,2).join(" · "):p[0]}
+
+/* ---------- підбір слів: різноманітність + повторення ---------- */
+let seenAt=LS.get("dt_seen",{});
+function markSeen(k){seenAt[k]=Date.now();LS.set("dt_seen",seenAt)}
+function wScore(k,bx){
+  const t=seenAt[k],age=t?(Date.now()-t)/60000:1e9; // хвилин тому
+  let s=bx*2+Math.random()*6;                 // знані слова — рідше, але з великою випадковістю
+  if(age<15)s+=14;else if(age<180)s+=6;else if(age<1440)s+=2; // щойно бачені — назад
+  if(!t)s-=1;                                  // нові слова — трохи частіше
+  if(werr&&werr[k])s-=3;                       // помилки — частіше
+  return s;
+}
+function pickWords(list,n,pref){pref=pref||"";return list.map(w=>[w,wScore(pref+w.id,pref?(boxes[pref+w.id]||0):box(w))]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
 function pool(){return WORDS.filter(w=>sel.includes(w.l))}
 function box(w){return boxes[w.id]||0}
 function setBox(w,b){boxes[w.id]=Math.max(0,Math.min(5,b));LS.set("dt_boxes",boxes)}
@@ -1692,7 +1705,7 @@ function render(){
 let dir=LS.get("dt_dir","de"),deck=[],di=0,flipped=false,sessKnow=0,sessDont=0;
 function buildDeck(){
   const p=pool();
-  deck=shuffle(p.slice()).sort((a,b)=>box(a)-box(b)).slice(0,20);
+  deck=shuffle(pickWords(p,20));
   di=0;flipped=false;sessKnow=0;sessDont=0;
 }
 function stats(){
@@ -1707,7 +1720,7 @@ function renderCards(){
     <button class="btn wide" id="again">${L("Ще 20 карток","Ещё 20 карточек","Още 20 карти","20 kart daha","Noch 20 Karten")}</button></div><div class="panel">${stats()}</div>`;
     app.querySelector("#again").onclick=()=>{buildDeck();renderCards()};return;
   }
-  const w=deck[di];
+  const w=deck[di];if(!flipped)markSeen(w.id);
   const front=dir==="de"?`<div class="big">${fmtDe(w.de)}</div>`:`<div class="big">${esc(tr(w))}</div>`;
   const back=dir==="de"?`<div class="ans">${esc(tr(w))}</div>`:`<div class="ans" style="color:var(--ink)">${fmtDe(w.de)}</div>`;
   app.innerHTML=`
@@ -1736,7 +1749,7 @@ function renderCards(){
 /* ---------- ТЕСТ ---------- */
 let qz=null;
 function newQuiz(){
-  const p=pool();const qs=shuffle(p.slice()).sort((a,b)=>box(a)-box(b)).slice(0,10);
+  const p=pool();const qs=pickWords(p,10);qs.forEach(w=>w.opts=null);
   qz={qs:shuffle(qs),i:0,score:0,ans:null,mode:LS.get("dt_qmode","de")};
 }
 function renderQuiz(){
@@ -1748,7 +1761,7 @@ function renderQuiz(){
     <button class="btn wide" id="again">${L("Новий тест","Новый тест","Нов тест","Yeni test","Neuer Test")}</button></div>`;
     app.querySelector("#again").onclick=()=>{newQuiz();renderQuiz()};return;
   }
-  const w=qz.qs[qz.i],m=qz.mode,p=pool();
+  const w=qz.qs[qz.i],m=qz.mode,p=pool();if(qz.ans===null)markSeen(w.id);
   if(!w.opts||w._qi!==qz.i){
     const key=m==="de"?WLANG():"de";
     const others=shuffle(WORDS.filter(x=>x[key]!==w[key]&&(p.length>8?sel.includes(x.l):true))).slice(0,3);
@@ -1776,7 +1789,7 @@ function renderQuiz(){
 /* ---------- АРТИКЛІ ---------- */
 let ar={w:null,ans:null,ok:0,all:0};
 function artPool(){return pool().filter(w=>/^(der|die|das) /.test(w.de)&&!/^(der|die|das)\//.test(w.de)&&!/Pl\.$|, Pl\.\s*$/.test(w.de)&&!/\bPl\.$/.test(w.de))}
-function nextArt(){const p=artPool();const s=shuffle(p.slice()).sort((a,b)=>(boxes["A"+a.id]||0)-(boxes["A"+b.id]||0));ar.w=s[0];ar.ans=null}
+function nextArt(){const p=artPool();ar.w=pickWords(p,1,"A")[0];markSeen("A"+ar.w.id);ar.ans=null}
 function renderArt(){
   const p=artPool();
   if(!p.length){app.innerHTML=`<div class="panel">${L("У вибраних уроках немає іменників.","В выбранных уроках нет существительных.","В избраните уроци няма съществителни.","Seçili derslerde isim yok.","In den gewählten Lektionen gibt es keine Nomen.")}</div>`;return}
@@ -1814,7 +1827,7 @@ function makeMask(t,lvl){
   return ch.map((c,i)=>({c,h:hide.has(i)}));
 }
 function nextWrite(){
-  const p=pool();wr.w=shuffle(p.slice()).sort((a,b)=>box(a)-box(b))[0];
+  const p=pool();wr.w=pickWords(p,1)[0];markSeen(wr.w.id);
   wr.res=null;wr.val="";wr.vals=[];wr.hint=0;
   wr.mask=wlvl<3?makeMask(plain(stripPl(wr.w.de)),wlvl):null;
 }
@@ -4169,10 +4182,9 @@ function buildCheck(mode){
     Object.keys(gerr).forEach(k=>{const [g,i]=k.split("|");const G=GRAM.find(x=>x.id===g);if(G&&G.q[+i])items.push({t:"g",gid:g,qi:+i})});
     items=shuffle(items).slice(0,20);
   }else{
-    const sc=w=>box(w)-(werr[w.id]?3:0)+Math.random()*2;
-    const ws=pool().slice().sort((a,b)=>sc(a)-sc(b)).slice(0,10);
+    const ws=pickWords(pool(),10);ws.forEach(w=>markSeen(w.id));
     ws.forEach(w=>items.push(wordItem(w)));
-    const ap=artPool().filter(w=>!ws.includes(w)).sort((a,b)=>((boxes["A"+a.id]||0)-(werr["A"+a.id]?3:0)+Math.random()*2)-((boxes["A"+b.id]||0)-(werr["A"+b.id]?3:0)+Math.random()*2)).slice(0,5);
+    const ap=pickWords(artPool().filter(w=>!ws.includes(w)),5,"A");ap.forEach(w=>markSeen("A"+w.id));
     ap.forEach(w=>items.push({t:"a",w}));
     const topicErr=g=>Object.keys(gerr).filter(k=>k.startsWith(g.id+"|")).length;
     const topics=shuffle(GRAM.slice()).sort((a,b)=>topicErr(b)-topicErr(a)).slice(0,10);
@@ -4205,7 +4217,7 @@ function renderCheck(){
     const g=GRAM.find(x=>x.id===it.gid),q=g.q[it.qi];
     body=`<div class="muted small">💪 ${esc(g.t)}</div>
     <div class="panel" style="margin:8px 0"><div class="qt" style="font-weight:600">${esc(q[0])}</div></div>
-    <div class="opts">${q[1].map((o,i)=>{let c="";if(ans!==null){if(i===q[2])c="ok";else if(i===ans)c="no"}return `<button class="opt ${c}" data-i="${i}">${esc(o)}</button>`}).join("")}</div>`;
+    <div class="opts">${(it.perm||(it.perm=shuffle(q[1].map((_,k)=>k)))).map(i=>{const o=q[1][i];let c="";if(ans!==null){if(i===q[2])c="ok";else if(i===ans)c="no"}return `<button class="opt ${c}" data-i="${i}">${esc(o)}</button>`}).join("")}</div>`;
     if(ans!==null)fb=(ans===q[2]?"✓ ":"✗ ")+esc(q[3]);
   }
   app.innerHTML=`<div class="muted small">${chk.mode==="err"?L("📕 Робота над помилками","📕 Работа над ошибками","📕 Работа по грешките","📕 Hatalar üzerinde çalışma","📕 Fehlertraining"):L("🎯 Перевірка","🎯 Проверка","🎯 Проверка","🎯 Kontrol","🎯 Check-up")} · ${chk.i+1} / ${n}</div>
@@ -4291,6 +4303,12 @@ function checkHome(){
 
 /* ===================== ЩО НОВОГО (додавати нові записи ЗВЕРХУ) ===================== */
 const NEWS=[
+{v:"2026-12-01a",d:"01.12.2026",
+ uk:"🔀 Слова тепер підбираються різноманітніше: щойно бачені відходять назад, а слова з помилками повертаються частіше. У вправах варіанти відповідей щоразу перемішуються.",
+ ru:"🔀 Слова теперь подбираются разнообразнее: только что увиденные уходят назад, а слова с ошибками возвращаются чаще. В упражнениях варианты ответов каждый раз перемешиваются.",
+ bg:"🔀 Думите вече се подбират по-разнообразно: току-що видените отиват назад, а думите с грешки се връщат по-често. В упражненията отговорите всеки път се разбъркват.",
+ tr:"🔀 Kelimeler artık daha çeşitli seçiliyor: yeni görülenler geriye gidiyor, hatalı kelimeler daha sık geliyor. Alıştırmalarda cevap seçenekleri her seferinde karışıyor.",
+ de:"🔀 Die Wörter werden jetzt abwechslungsreicher gewählt: Gerade gesehene Wörter kommen später, Wörter mit Fehlern öfter. In den Übungen werden die Antworten jedes Mal gemischt."},
 {v:"2026-11-30f",d:"30.11.2026",
  uk:"📝 Новий урок слів «Завдання в підручнику»: 43 фрази з інструкцій до вправ (Ergänzen Sie, Kreuzen Sie an, Ordnen Sie zu…). Тепер легше зрозуміти, що треба зробити у вправі.",
  ru:"📝 Новый урок слов «Задания в учебнике»: 43 фразы из инструкций к упражнениям (Ergänzen Sie, Kreuzen Sie an, Ordnen Sie zu…). Теперь легче понять, что нужно сделать в упражнении.",
@@ -4395,14 +4413,14 @@ function renderTheory(){
   ${hasEx?`<button class="btn wide" id="toEx">${L("✏️ Перевірити себе: вправи до теми","✏️ Проверить себя: упражнения к теме","✏️ Проверете се: упражнения към темата","✏️ Kendinizi deneyin: konu alıştırmaları","✏️ Selbst testen: Übungen zum Thema")}</button>`:""}
   <div class="row" style="margin-top:10px">${i>0?`<button class="btn sec" style="flex:1" id="prev">← ${THEORY[i-1].t}</button>`:""}${i<THEORY.length-1?`<button class="btn sec" style="flex:1" id="nxt">${THEORY[i+1].t} →</button>`:""}</div>`;
   app.querySelector("#bk").onclick=()=>{thOpen=null;renderTheory();window.scrollTo(0,0)};
-  const te=app.querySelector("#toEx");if(te)te.onclick=()=>{tab="gram";LS.set("dt_tab",tab);gramOpen=t.id;gAns={};render();window.scrollTo(0,0)};
+  const te=app.querySelector("#toEx");if(te)te.onclick=()=>{tab="gram";LS.set("dt_tab",tab);gramOpen=t.id;gAns={};gPerm={};render();window.scrollTo(0,0)};
   const pv=app.querySelector("#prev");if(pv)pv.onclick=()=>{thOpen=THEORY[i-1].id;renderTheory();window.scrollTo(0,0)};
   const nx=app.querySelector("#nxt");if(nx)nx.onclick=()=>{thOpen=THEORY[i+1].id;renderTheory();window.scrollTo(0,0)};
 }
 app.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();say(b.dataset.say)}});
 
 /* ---------- ГРАМАТИКА ---------- */
-let gramOpen=null,gAns={};
+let gramOpen=null,gAns={},gPerm={};
 function renderGram(){
   const done=LS.get("dt_gram",{});
   if(gramOpen==="__b"){renderBuilder();return}
@@ -4410,7 +4428,7 @@ function renderGram(){
     app.innerHTML=`<div class="panel"><b>${L("💪 Вправи з граматики","💪 Упражнения по грамматике","💪 Упражнения по граматика","💪 Dilbilgisi alıştırmaları","💪 Grammatikübungen")}</b><div class="muted small">${L("Оберіть тему й перевірте себе. Якщо щось незрозуміло, натисніть «Прочитати правило» або відкрийте вкладку «Теорія».","Выберите тему и проверьте себя. Если что-то непонятно, нажмите «Прочитать правило» или откройте вкладку «Теория».","Изберете тема и се проверете. Ако нещо не е ясно, натиснете «Прочети правилото» или отворете раздела «Теория».","Bir konu seçin ve kendinizi deneyin. Anlaşılmayan bir şey varsa «Kuralı oku»ya basın veya «Teori» sekmesini açın.","Wählen Sie ein Thema und testen Sie sich. Wenn etwas unklar ist, tippen Sie auf «Regel lesen» oder öffnen Sie «Theorie».")}</div></div>
     <button class="panel" id="toB" style="width:100%;text-align:left;display:block;border:2px solid var(--accent)"><b>🧩 ${L("Конструктор речень","Конструктор предложений","Конструктор на изречения","Cümle kurma","Satzbau-Trainer")}</b> <span class="muted small">(${BSENT.length})</span><div class="muted small">${L("Оберіть правило (dass, weil, denn…) і складайте речення з перемішаних слів.","Выберите правило (dass, weil, denn…) и составляйте предложения из перемешанных слов.","Изберете правило (dass, weil, denn…) и съставяйте изречения от разбъркани думи.","Bir kural seçin (dass, weil, denn…) ve karışık kelimelerden cümle kurun.","Wählen Sie eine Regel (dass, weil, denn…) und bauen Sie Sätze aus gemischten Wörtern.")}</div></button>
     <div class="panel" style="padding:4px 14px"><ul class="list">${GRAM.map((g,i)=>`<li><button data-g="${g.id}"><span>${i+1}. ${g.t}</span><span class="n">${done[g.id]!==undefined?"✓ "+done[g.id]+"/"+g.q.length:g.q.length+L(" вправ"," упражн."," упражн."," alıştırma"," Übungen")}</span></button></li>`).join("")}</ul></div>`;
-    app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gramOpen=b.dataset.g;gAns={};renderGram();window.scrollTo(0,0)});
+    app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gramOpen=b.dataset.g;gAns={};gPerm={};renderGram();window.scrollTo(0,0)});
     app.querySelector("#toB").onclick=()=>{gramOpen="__b";bld=null;renderGram();window.scrollTo(0,0)};
     return;
   }
@@ -4419,7 +4437,7 @@ function renderGram(){
   app.innerHTML=`<button class="back" id="bk">${L("← Усі теми","← Все темы","← Всички теми","← Tüm konular","← Alle Themen")}</button>
   <div class="panel gram"><h2>${idx+1}. ${g.t}</h2>${THEORY.some(t=>t.id===g.id)?`<button class="btn sec wide" id="toTh">${L("📘 Спочатку прочитати правило","📘 Сначала прочитать правило","📘 Първо прочети правилото","📘 Önce kuralı oku","📘 Zuerst die Regel lesen")}</button>`:g.h}</div>
   <div class="panel gram"><h3 style="margin-top:0">${L("✏️ Вправи","✏️ Упражнения","✏️ Упражнения","✏️ Alıştırmalar","✏️ Übungen")}</h3>
-  ${g.q.map((q,i)=>`<div class="q"><div class="qt">${i+1}. ${esc(q[0])}</div><div class="opts">${q[1].map((o,j)=>{
+  ${g.q.map((q,i)=>`<div class="q"><div class="qt">${i+1}. ${esc(q[0])}</div><div class="opts">${(gPerm[g.id+"|"+i]||(gPerm[g.id+"|"+i]=shuffle(q[1].map((_,k)=>k)))).map(j=>{const o=q[1][j];
     let c="";if(gAns[i]!==undefined){if(j===q[2])c="ok";else if(j===gAns[i])c="no"}
     return `<button class="opt ${c}" data-q="${i}" data-o="${j}">${esc(o)}</button>`}).join("")}</div>
     ${gAns[i]!==undefined?`<div class="expl">${gAns[i]===q[2]?"✓ ":"✗ "}${esc(q[3])}</div>${sentHTML(g.id,i)}`:""}</div>`).join("")}
@@ -4431,8 +4449,8 @@ function renderGram(){
   app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q;if(gAns[i]!==undefined)return;gAns[i]=+b.dataset.o;(gAns[i]===g.q[i][2]?gGood:gBad)(g.id,i);
     if(Object.keys(gAns).length===g.q.length){const r=Object.entries(gAns).filter(([k,a])=>g.q[k][2]===a).length;const d=LS.get("dt_gram",{});d[g.id]=r;LS.set("dt_gram",d)}
     const y=window.scrollY;renderGram();window.scrollTo(0,y)});
-  const rp=app.querySelector("#rep");if(rp)rp.onclick=()=>{gAns={};renderGram()};
-  const nx=app.querySelector("#nxt");if(nx)nx.onclick=()=>{gramOpen=GRAM[idx+1].id;gAns={};renderGram();window.scrollTo(0,0)};
+  const rp=app.querySelector("#rep");if(rp)rp.onclick=()=>{gAns={};gPerm={};renderGram()};
+  const nx=app.querySelector("#nxt");if(nx)nx.onclick=()=>{gramOpen=GRAM[idx+1].id;gAns={};gPerm={};renderGram();window.scrollTo(0,0)};
 }
 
 document.getElementById("lessonBtn").textContent=lessonLabel();
