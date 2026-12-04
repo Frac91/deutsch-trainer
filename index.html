@@ -1506,7 +1506,23 @@ q:[["Ich lerne Deutsch, weil ich in Deutschland ___.", ["arbeiten möchte", "mö
 ["Ich gehe früh ins Bett, ___ ich bin müde.", ["denn", "weil", "dass"], 0, "Після denn — звичайний порядок (bin на 2-му місці). З weil було б: weil ich müde bin."],
 ["Sie surft im Internet, weil sie Urlaubsangebote ___.", ["sucht", "suchen", "sucht sie"], 0, "sie → sucht; дієслово в кінці."],
 ["___ fährst du zum Flughafen? — Weil ich meine Familie abhole.", ["Warum", "Wann", "Wo"], 0, "Питання про причину — Warum? (чому?)."],
-["Ich lese die Nachrichten online, weil es schnell ___.", ["ist", "sein", "sind"], 0, "es → ist; дієслово в кінці."]]},
+["Ich lese die Nachrichten online, weil es schnell ___.", ["ist", "sein", "sind"], 0, "es → ist; дієслово в кінці."],
+["Ich trinke Tee, weil ich krank ___.", ["bin", "ist", "sein"], 0, "ich → bin; після weil дієслово стоїть у кінці."],
+["Er kauft kein Auto, ___", ["weil es zu teuer ist.", "weil es ist zu teuer.", "weil ist es zu teuer."], 0, "Після weil дієслово (ist) — в самому кінці."],
+["Wir lernen jeden Tag, weil wir die Prüfung ___ wollen.", ["bestehen", "bestehe", "besteht"], 0, "Перед wollen — інфінітив (bestehen), а wollen стоїть останнім."],
+["Ich rufe dich an, weil ich eine Frage ___.", ["habe", "hat", "haben"], 0, "ich → habe; дієслово в кінці."],
+["Sie steht früh auf, weil sie um 7 Uhr ___ muss.", ["arbeiten", "arbeitet", "arbeite"], 0, "Перед muss — інфінітив (arbeiten), muss — останнє."],
+["Ich komme nicht mit, ___", ["weil ich keine Zeit habe.", "weil ich habe keine Zeit.", "weil habe ich keine Zeit."], 0, "Після weil дієслово (habe) — в самому кінці."],
+["Die Kinder sind froh, weil heute die Ferien ___.", ["anfangen", "fangen an", "an fangen"], 0, "Відокремлюване дієслово після weil пишемо разом у кінці: anfangen."],
+["Warum bist du so müde? — ___", ["Weil ich schlecht geschlafen habe.", "Weil ich habe schlecht geschlafen.", "Weil habe ich schlecht geschlafen."], 0, "Минулий час (Perfekt) після weil: habe стоїть у самому кінці, після geschlafen."],
+["Ich bleibe heute zu Hause, ___ ich habe Fieber.", ["denn", "weil", "dass"], 0, "Дієслово habe стоїть на 2-му місці (звичайний порядок) → це denn."],
+["Ich bleibe heute zu Hause, ___ ich Fieber habe.", ["weil", "denn", "dass"], 0, "Дієслово habe стоїть у кінці → це weil."],
+["Er fährt mit dem Bus, weil sein Auto kaputt ___.", ["ist", "sind", "sein"], 0, "sein Auto = es → ist; дієслово в кінці."],
+["Wir gehen in den Supermarkt, weil wir Milch ___.", ["brauchen", "braucht", "brauche"], 0, "wir → brauchen; дієслово в кінці."],
+["Weil es kalt ist, ___", ["ziehe ich eine Jacke an.", "ich ziehe eine Jacke an.", "ich eine Jacke anziehe."], 0, "Якщо речення починається з weil, після коми одразу йде дієслово: ziehe ich …"],
+["Ich kann nicht kommen, weil ich ___.", ["arbeiten muss", "muss arbeiten", "arbeite muss"], 0, "Модальне дієслово (muss) — останнє, після інфінітива arbeiten."],
+["«…, бо я голодний» =", ["…, weil ich Hunger habe.", "…, weil ich habe Hunger.", "…, weil habe ich Hunger."], 0, "Після weil дієслово (habe) — в самому кінці."],
+["Du lernst Deutsch, weil du in Deutschland ___.", ["wohnst", "wohnt", "wohnen"], 0, "du → wohnst; дієслово в кінці."]]},
 
 {id:"neg",t:"Заперечення: nicht чи kein",h:`
 <p><b>kein</b> — перед іменником замість ein або без артикля:</p>
@@ -4305,6 +4321,12 @@ function checkHome(){
 
 /* ===================== ЩО НОВОГО (додавати нові записи ЗВЕРХУ) ===================== */
 const NEWS=[
+{v:"2026-12-04a",d:"04.12.2026",
+ uk:"🎲 Вправи з граматики тепер щоразу йдуть у новому порядку. У темі «weil» — 24 вправи, щоразу показуються 8 випадкових.",
+ ru:"🎲 Упражнения по грамматике теперь каждый раз идут в новом порядке. В теме «weil» — 24 упражнения, каждый раз показываются 8 случайных.",
+ bg:"🎲 Упражненията по граматика вече всеки път са в нов ред. В темата «weil» има 24 упражнения, всеки път се показват 8 случайни.",
+ tr:"🎲 Dilbilgisi alıştırmaları artık her seferinde farklı sırada. «weil» konusunda 24 alıştırma var, her seferinde rastgele 8 tanesi gösteriliyor.",
+ de:"🎲 Die Grammatikübungen kommen jetzt jedes Mal in neuer Reihenfolge. Beim Thema «weil» gibt es 24 Übungen, jedes Mal werden 8 zufällig gezeigt."},
 {v:"2026-12-01a",d:"01.12.2026",
  uk:"🔀 Слова тепер підбираються різноманітніше: щойно бачені відходять назад, а слова з помилками повертаються частіше. У вправах варіанти відповідей щоразу перемішуються.",
  ru:"🔀 Слова теперь подбираются разнообразнее: только что увиденные уходят назад, а слова с ошибками возвращаются чаще. В упражнениях варианты ответов каждый раз перемешиваются.",
@@ -4422,34 +4444,35 @@ function renderTheory(){
 app.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();say(b.dataset.say)}});
 
 /* ---------- ГРАМАТИКА ---------- */
-let gramOpen=null,gAns={},gPerm={};
+let gramOpen=null,gAns={},gPerm={};const QN=8;
 function renderGram(){
   const done=LS.get("dt_gram",{});
   if(gramOpen==="__b"){renderBuilder();return}
   if(!gramOpen){
     app.innerHTML=`<div class="panel"><b>${L("💪 Вправи з граматики","💪 Упражнения по грамматике","💪 Упражнения по граматика","💪 Dilbilgisi alıştırmaları","💪 Grammatikübungen")}</b><div class="muted small">${L("Оберіть тему й перевірте себе. Якщо щось незрозуміло, натисніть «Прочитати правило» або відкрийте вкладку «Теорія».","Выберите тему и проверьте себя. Если что-то непонятно, нажмите «Прочитать правило» или откройте вкладку «Теория».","Изберете тема и се проверете. Ако нещо не е ясно, натиснете «Прочети правилото» или отворете раздела «Теория».","Bir konu seçin ve kendinizi deneyin. Anlaşılmayan bir şey varsa «Kuralı oku»ya basın veya «Teori» sekmesini açın.","Wählen Sie ein Thema und testen Sie sich. Wenn etwas unklar ist, tippen Sie auf «Regel lesen» oder öffnen Sie «Theorie».")}</div></div>
     <button class="panel" id="toB" style="width:100%;text-align:left;display:block;border:2px solid var(--accent)"><b>🧩 ${L("Конструктор речень","Конструктор предложений","Конструктор на изречения","Cümle kurma","Satzbau-Trainer")}</b> <span class="muted small">(${BSENT.length})</span><div class="muted small">${L("Оберіть правило (dass, weil, denn…) і складайте речення з перемішаних слів.","Выберите правило (dass, weil, denn…) и составляйте предложения из перемешанных слов.","Изберете правило (dass, weil, denn…) и съставяйте изречения от разбъркани думи.","Bir kural seçin (dass, weil, denn…) ve karışık kelimelerden cümle kurun.","Wählen Sie eine Regel (dass, weil, denn…) und bauen Sie Sätze aus gemischten Wörtern.")}</div></button>
-    <div class="panel" style="padding:4px 14px"><ul class="list">${GRAM.map((g,i)=>`<li><button data-g="${g.id}"><span>${i+1}. ${g.t}</span><span class="n">${done[g.id]!==undefined?"✓ "+done[g.id]+"/"+g.q.length:g.q.length+L(" вправ"," упражн."," упражн."," alıştırma"," Übungen")}</span></button></li>`).join("")}</ul></div>`;
+    <div class="panel" style="padding:4px 14px"><ul class="list">${GRAM.map((g,i)=>`<li><button data-g="${g.id}"><span>${i+1}. ${g.t}</span><span class="n">${done[g.id]!==undefined?"✓ "+done[g.id]+"/"+Math.min(QN,g.q.length):g.q.length+L(" вправ"," упражн."," упражн."," alıştırma"," Übungen")}</span></button></li>`).join("")}</ul></div>`;
     app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gramOpen=b.dataset.g;gAns={};gPerm={};renderGram();window.scrollTo(0,0)});
     app.querySelector("#toB").onclick=()=>{gramOpen="__b";bld=null;renderGram();window.scrollTo(0,0)};
     return;
   }
   const g=GRAM.find(x=>x.id===gramOpen),idx=GRAM.indexOf(g);
+  const ord=gPerm[g.id+"|ord"]||(gPerm[g.id+"|ord"]=shuffle(g.q.map((_,k)=>k)).slice(0,QN));
   const answered=Object.keys(gAns).length,right=Object.entries(gAns).filter(([i,a])=>g.q[i][2]===a).length;
   app.innerHTML=`<button class="back" id="bk">${L("← Усі теми","← Все темы","← Всички теми","← Tüm konular","← Alle Themen")}</button>
   <div class="panel gram"><h2>${idx+1}. ${g.t}</h2>${THEORY.some(t=>t.id===g.id)?`<button class="btn sec wide" id="toTh">${L("📘 Спочатку прочитати правило","📘 Сначала прочитать правило","📘 Първо прочети правилото","📘 Önce kuralı oku","📘 Zuerst die Regel lesen")}</button>`:g.h}</div>
   <div class="panel gram"><h3 style="margin-top:0">${L("✏️ Вправи","✏️ Упражнения","✏️ Упражнения","✏️ Alıştırmalar","✏️ Übungen")}</h3>
-  ${g.q.map((q,i)=>`<div class="q"><div class="qt">${i+1}. ${esc(q[0])}</div><div class="opts">${(gPerm[g.id+"|"+i]||(gPerm[g.id+"|"+i]=shuffle(q[1].map((_,k)=>k)))).map(j=>{const o=q[1][j];
+  ${ord.map((i,n)=>{const q=g.q[i];return `<div class="q"><div class="qt">${n+1}. ${esc(q[0])}</div><div class="opts">${(gPerm[g.id+"|"+i]||(gPerm[g.id+"|"+i]=shuffle(q[1].map((_,k)=>k)))).map(j=>{const o=q[1][j];
     let c="";if(gAns[i]!==undefined){if(j===q[2])c="ok";else if(j===gAns[i])c="no"}
     return `<button class="opt ${c}" data-q="${i}" data-o="${j}">${esc(o)}</button>`}).join("")}</div>
-    ${gAns[i]!==undefined?`<div class="expl">${gAns[i]===q[2]?"✓ ":"✗ "}${esc(q[3])}</div>${sentHTML(g.id,i)}`:""}</div>`).join("")}
-  ${answered===g.q.length?`<div class="fb ${right===g.q.length?"ok":"no"}" style="margin-top:14px">Результат: <b>${right} ${L("з","из","от","/","von")} ${g.q.length}</b>${right===g.q.length?" 🎉":L(" — перечитайте пояснення і спробуйте ще раз."," — перечитайте объяснения и попробуйте ещё раз."," — прочетете отново обясненията и опитайте пак."," — açıklamaları tekrar okuyun ve yeniden deneyin."," — lesen Sie die Erklärungen noch einmal und versuchen Sie es erneut.")}</div>
+    ${gAns[i]!==undefined?`<div class="expl">${gAns[i]===q[2]?"✓ ":"✗ "}${esc(q[3])}</div>${sentHTML(g.id,i)}`:""}</div>`}).join("")}
+  ${answered===ord.length?`<div class="fb ${right===ord.length?"ok":"no"}" style="margin-top:14px">Результат: <b>${right} ${L("з","из","от","/","von")} ${ord.length}</b>${right===ord.length?" 🎉":L(" — перечитайте пояснення і спробуйте ще раз."," — перечитайте объяснения и попробуйте ещё раз."," — прочетете отново обясненията и опитайте пак."," — açıklamaları tekrar okuyun ve yeniden deneyin."," — lesen Sie die Erklärungen noch einmal und versuchen Sie es erneut.")}</div>
   <div class="row" style="margin-top:10px"><button class="btn sec" style="flex:1" id="rep">${L("Ще раз","Ещё раз","Още веднъж","Bir daha","Noch einmal")}</button>${idx<GRAM.length-1?`<button class="btn" style="flex:1" id="nxt">${L("Наступна тема →","Следующая тема →","Следваща тема →","Sonraki konu →","Nächstes Thema →")}</button>`:""}</div>`:""}
   </div>`;
   app.querySelector("#bk").onclick=()=>{gramOpen=null;renderGram();window.scrollTo(0,0)};
   const tt=app.querySelector("#toTh");if(tt)tt.onclick=()=>{tab="theory";LS.set("dt_tab",tab);thOpen=g.id;render();window.scrollTo(0,0)};
   app.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const i=+b.dataset.q;if(gAns[i]!==undefined)return;gAns[i]=+b.dataset.o;(gAns[i]===g.q[i][2]?gGood:gBad)(g.id,i);
-    if(Object.keys(gAns).length===g.q.length){const r=Object.entries(gAns).filter(([k,a])=>g.q[k][2]===a).length;const d=LS.get("dt_gram",{});d[g.id]=r;LS.set("dt_gram",d)}
+    if(Object.keys(gAns).length===ord.length){const r=Object.entries(gAns).filter(([k,a])=>g.q[k][2]===a).length;const d=LS.get("dt_gram",{});d[g.id]=r;LS.set("dt_gram",d)}
     const y=window.scrollY;renderGram();window.scrollTo(0,y)});
   const rp=app.querySelector("#rep");if(rp)rp.onclick=()=>{gAns={};gPerm={};renderGram()};
   const nx=app.querySelector("#nxt");if(nx)nx.onclick=()=>{gramOpen=GRAM[idx+1].id;gAns={};gPerm={};renderGram();window.scrollTo(0,0)};
